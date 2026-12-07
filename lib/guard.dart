@@ -20,8 +20,10 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'src/guard_scan.dart';
-import 'src/guard_stub.dart' if (dart.library.io) 'src/guard_io.dart';
+import 'src/domain/guard_scan.dart';
+import 'src/io/package_files_stub.dart'
+    if (dart.library.io) 'src/io/package_files.dart';
+import 'src/report/guard_report.dart';
 
 /// Fails the test if the app lists `rebuildcop` under
 /// `dependencies` or imports it from `lib/`.
@@ -30,7 +32,7 @@ import 'src/guard_stub.dart' if (dart.library.io) 'src/guard_io.dart';
 /// and the failure names the file and line of each finding:
 ///
 /// ```text
-/// rebuildcop must stay out of the app in /work/shop: it depends
+/// rebuildcop must stay out of the app in shop: it depends
 /// on flutter_test, and every dependency and every import from lib/ is
 /// compiled into release builds.
 ///   pubspec.yaml:14: rebuildcop is under dependencies, ...
@@ -51,10 +53,20 @@ import 'src/guard_stub.dart' if (dart.library.io) 'src/guard_io.dart';
 void expectRebuildBudgetIsTestOnly({String? packageRoot}) {
   final root = packageRoot ?? findPackageRoot(_testFileDirectory());
   if (root == null) {
-    fail('No pubspec.yaml above ${_testFileDirectory()}; pass packageRoot.');
+    fail(
+      'No pubspec.yaml above ${displayPath(_testFileDirectory())}; pass '
+      'packageRoot.',
+    );
   }
-  final findings = checkPackage(root);
-  if (findings.isNotEmpty) fail(describeFindings(root, findings));
+  final List<GuardFinding> findings;
+  try {
+    findings = checkPackage(root);
+  } on GuardReadError catch (e) {
+    fail('$e');
+  }
+  if (findings.isNotEmpty) {
+    fail(describeFindings(displayPackageRoot(root), findings));
+  }
 }
 
 /// The directory of the running test file, the way golden files are

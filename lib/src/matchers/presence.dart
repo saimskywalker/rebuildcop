@@ -1,5 +1,5 @@
-import '../tally/build_record.dart';
-import '../tally/rebuild_window.dart';
+import '../counting/rebuild_window.dart';
+import '../domain/build_record.dart';
 
 const String _sameNameNote = 'the test and the app probably import it from '
     'different libraries (for example package:flutter/material.dart and '

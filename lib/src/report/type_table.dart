@@ -1,4 +1,4 @@
-import '../tally/build_record.dart';
+import '../domain/build_record.dart';
 
 /// The tag in front of every line print mode writes.
 const String printTag = '[rebuildcop]';

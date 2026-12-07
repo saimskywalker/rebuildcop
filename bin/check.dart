@@ -4,6 +4,6 @@
 // plain Dart VM.
 import 'dart:io';
 
-import 'package:rebuildcop/src/guard_io.dart';
+import 'package:rebuildcop/src/cli/guard_check.dart';
 
 void main(List<String> args) => exit(runGuardCheck(args));

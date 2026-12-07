@@ -6,7 +6,7 @@ Fixes land on the latest minor release only.
 
 | Version | Supported |
 |---|---|
-| 0.1.x | Yes |
+| 0.3.x | Yes |
 | Older | No |
 
 `rebuildcop` runs inside `flutter test` and has no runtime

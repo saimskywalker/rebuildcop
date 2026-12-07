@@ -3,8 +3,8 @@ import 'dart:collection';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../output/type_table.dart';
-import 'build_record.dart';
+import '../domain/build_record.dart';
+import '../report/type_table.dart';
 import 'hook_relay.dart';
 import 'tree_survey.dart';
 

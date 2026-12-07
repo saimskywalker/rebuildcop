@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rebuildcop/rebuildcop.dart';
-import 'package:rebuildcop/src/output/type_table.dart';
+import 'package:rebuildcop/src/report/type_table.dart';
 
 import 'support/fixtures.dart';
 

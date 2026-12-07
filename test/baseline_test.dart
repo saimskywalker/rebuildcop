@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rebuildcop/rebuildcop.dart';
-import 'package:rebuildcop/src/verdict/baseline/baseline_file.dart';
+import 'package:rebuildcop/src/io/baseline_file.dart';
 
 import 'support/fixtures.dart';
 import 'support/tile_a.dart' as a;
