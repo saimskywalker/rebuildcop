@@ -10,8 +10,10 @@ month. This package turns what you saw in DevTools into a test that fails in
 CI when it comes back.
 
 **Does it work in CI?**
-Yes. It is plain `flutter test`: headless, on the Dart VM, on any Linux, macOS
-or Windows runner. No device, emulator, simulator or `integration_test`. The
+Yes. It is plain `flutter test`: headless, on the Dart VM. No device,
+emulator, simulator or `integration_test`. CI runs the suite on Linux, and it
+also passes on macOS; Windows is not tested yet
+([#13](https://github.com/saimskywalker/rebuildcop/issues/13)). The
 hook only fires in debug builds, which is what `flutter test` always runs.
 
 **Can I show rebuild counts in a debug build of the app?**
@@ -74,7 +76,7 @@ Counting these updates separately is planned in
 [#10](https://github.com/saimskywalker/rebuildcop/issues/10).
 
 **My budget passes but the widget was renamed / moved to `material_ui`.**
-Since the next release it fails instead. A budget for a type with no element
+Since 0.2.0 it fails instead. A budget for a type with no element
 anywhere in the window (at `open()`, at `close()`, or built in between) could
 never fail, so `rebuiltAtMost`, `mountedAtMost`, `subtreeRebuiltAtMost` and
 `matchesRebuildBaseline` report it:

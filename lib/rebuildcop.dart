@@ -7,9 +7,9 @@
 /// Import this library from tests only: it depends on `flutter_test`.
 library;
 
-export 'src/tally/build_record.dart' show AncestorSnapshot, BuildRecord;
-export 'src/tally/rebuild_window.dart' show RebuildWindow;
-export 'src/verdict/baseline/baseline_matcher.dart' show matchesRebuildBaseline;
-export 'src/verdict/budgets.dart'
+export 'src/counting/rebuild_window.dart' show RebuildWindow;
+export 'src/domain/build_record.dart' show AncestorSnapshot, BuildRecord;
+export 'src/matchers/baseline_matcher.dart' show matchesRebuildBaseline;
+export 'src/matchers/budgets.dart'
     show mountedAtMost, rebuiltAtMost, subtreeRebuiltAtMost;
-export 'src/verdict/proof.dart' show interactionHappened;
+export 'src/matchers/proof.dart' show interactionHappened;

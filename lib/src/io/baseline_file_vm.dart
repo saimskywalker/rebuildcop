@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'display_path.dart';
+
 /// Where the baseline at [path] lives.
 ///
 /// An absolute path is used as is. A relative one resolves next to the test
@@ -29,3 +31,7 @@ void writeBaselineFile(String path, String contents) {
     ..parent.createSync(recursive: true)
     ..writeAsStringSync(contents);
 }
+
+/// [path] the way failure messages show it: relative to the working
+/// directory (the package root under `flutter test`) when it is inside it.
+String showBaselineFile(String path) => displayPath(path);

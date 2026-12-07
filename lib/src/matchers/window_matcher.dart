@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import '../tally/rebuild_window.dart';
+import '../counting/rebuild_window.dart';
 
 /// A matcher over a closed [RebuildWindow].
 ///

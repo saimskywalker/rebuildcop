@@ -1,4 +1,4 @@
-/// The checks behind `expectRebuildBudgetIsTestOnly` and
+/// The rules behind `expectRebuildBudgetIsTestOnly` and
 /// `dart run rebuildcop:check`, on file contents only.
 ///
 /// Nothing here touches the file system or Flutter, so the command-line
@@ -28,14 +28,23 @@ class GuardFinding {
   String toString() => '$file:$line: $message';
 }
 
-/// The failure message for [findings] in the package at [root], one
-/// `file:line` per finding.
-String describeFindings(String root, List<GuardFinding> findings) => [
-      '$guardedPackage must stay out of the app in $root: it depends on '
-          'flutter_test, and every dependency and every import from lib/ is '
-          'compiled into release builds.',
-      for (final finding in findings) '  $finding',
-    ].join('\n');
+/// A file the guard could not read, so the package was not fully checked.
+class GuardReadError implements Exception {
+  /// Creates the error for [file] (relative to the package root, with `/`
+  /// separators) and the operating system's [reason].
+  const GuardReadError(this.file, this.reason);
+
+  /// The file that could not be read.
+  final String file;
+
+  /// Why it could not be read, for example `Permission denied`.
+  final String reason;
+
+  @override
+  String toString() =>
+      'Cannot read $file ($reason), so $guardedPackage could not check the '
+      'package. Make the file readable and run the check again.';
+}
 
 /// Finds this package under the top-level `dependencies` of [pubspec].
 ///

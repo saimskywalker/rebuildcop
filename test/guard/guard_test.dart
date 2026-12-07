@@ -2,7 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rebuildcop/guard.dart';
-import 'package:rebuildcop/src/guard_io.dart';
+import 'package:rebuildcop/src/cli/guard_check.dart';
+import 'package:rebuildcop/src/io/package_files.dart';
 
 import '../support/package_fixture.dart';
 

@@ -4,7 +4,7 @@
 
 ## Checklist
 
-- [ ] `dart format --output=none --set-exit-if-changed lib test` and `flutter analyze lib test` are clean
+- [ ] `dart format --output=none --set-exit-if-changed bin lib test` and `flutter analyze bin lib test` are clean
 - [ ] `flutter test` passes
 - [ ] Closes an issue labelled `accepted`; at most 400 changed lines; no `// ignore:` (checked)
 - [ ] Changes to `lib/`, `bin/` or `example/lib/` come with a test (checked)
