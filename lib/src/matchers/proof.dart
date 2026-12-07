@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import '../tally/build_record.dart';
-import '../tally/rebuild_window.dart';
-import '../tally/tree_survey.dart';
+import '../counting/rebuild_window.dart';
+import '../counting/tree_survey.dart';
+import '../domain/build_record.dart';
 import 'presence.dart';
 import 'window_matcher.dart';
 

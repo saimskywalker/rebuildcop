@@ -98,10 +98,10 @@ void main() =>
 | Member | What it does |
 |---|---|
 | `expectRebuildBudgetIsTestOnly({packageRoot})` | Fails the test if the app's `pubspec.yaml` lists `rebuildcop` under `dependencies`, or a `.dart` file under `lib/` imports or exports `package:rebuildcop/...`. The failure names the file and line of each finding. The app is the nearest directory above the test file with a `pubspec.yaml`; `packageRoot` checks another one. |
-| `dart run rebuildcop:check [dir]` | The same check as a command, without `flutter test`. Exits 0 when clean, 1 with the findings on stderr, 2 on a usage error. Without `dir` it checks the package around the working directory. |
+| `dart run rebuildcop:check [dir]` | The same check as a command, without `flutter test`. Exits 0 when clean, 1 with the findings on stderr, 2 on a usage error or a file it cannot read. Without `dir` it checks the package around the working directory. |
 
 ```text
-rebuildcop must stay out of the app in /work/shop: it depends on
+rebuildcop must stay out of the app in shop: it depends on
 flutter_test, and every dependency and every import from lib/ is compiled into
 release builds.
   pubspec.yaml:14: rebuildcop is under dependencies, so it is built into the app. Move it to dev_dependencies.
@@ -112,9 +112,16 @@ Not findings: the package under `dev_dependencies` (from pub.dev, a path or
 git) or `dependency_overrides`; imports from `test/`, `integration_test/`,
 `tool/` or anywhere else outside `lib/`; and the package's name in comments,
 strings or other packages' names (`package:rebuildcop_example/`).
-A pubspec without `dev_dependencies` is fine. In a pub workspace
+A pubspec without `dev_dependencies` is fine. Files and folders that `lib/`
+reaches through a symbolic link are checked too, because the compiler
+follows them, and a file that is not valid UTF-8 is still scanned. In a pub workspace
 (`resolution: workspace`) each member is checked on its own, so add the test
 to each package that depends on `rebuildcop`. The pubspec is read
 by a small reader of top-level keys, not `package:yaml`, so the guard adds no
 dependency. It needs a file system: under `flutter test --platform chrome` it
 throws `UnsupportedError`.
+
+The package directory is shown relative to the working directory (by its
+folder name when you run inside it), not as an absolute path, so a pasted
+failure does not carry your home directory. The same goes for baseline file
+paths in `matchesRebuildBaseline` failures.

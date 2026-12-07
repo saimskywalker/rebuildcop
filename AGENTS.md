@@ -9,18 +9,34 @@ breaks one cannot be merged.
 
 A Flutter test helper that counts widget rebuilds through Flutter's
 `debugOnRebuildDirtyWidget` hook and fails a `flutter test` run over a rebuild
-budget. Counting lives in `lib/src/tally/` (`RebuildWindow`), the matchers and
-baseline files in `lib/src/verdict/`, the failure tables in
-`lib/src/output/`, and the guard that keeps the package out of an app's
-`lib/` in `lib/guard.dart`, `lib/src/guard_*.dart` and `bin/check.dart`. The
-package is in maintenance: new features are on hold.
+budget, plus a guard that keeps the package out of an app's `lib/`
+(`lib/guard.dart` and `bin/check.dart`). The package is in maintenance: new
+features are on hold.
+
+`lib/rebuildcop.dart` and `lib/guard.dart` are the public libraries. The code
+under `lib/src/` is layered; a folder may only import from folders above it
+in this list:
+
+| Folder | Holds | I/O |
+|---|---|---|
+| `domain/` | `BuildRecord`, and the guard's rules over file contents (`guard_scan.dart`) | none |
+| `report/` | the busiest-types table, print-mode lines and the guard's failure text | none |
+| `counting/` | `RebuildWindow`, the hook relay and the element-tree survey | none |
+| `io/` | baseline files, reading an app's `pubspec.yaml` and `lib/`, and how paths are shown | reads and writes |
+| `matchers/` | `rebuiltAtMost` and the other matchers, `matchesRebuildBaseline` | through `io/` |
+| `cli/` | `dart run rebuildcop:check`: arguments, output, exit codes | through `io/` |
+
+`test/architecture_test.dart` checks the import order, that only `io/` and
+`cli/` import `dart:io`, that nothing behind `bin/check.dart` imports
+Flutter, and that nothing opens a network connection.
 
 Read before you touch:
 
 - the window or a matcher: `doc/api.md`, `doc/budgets.md` and the
   "Failure messages are part of the API" rule in CONTRIBUTING.md.
-- the guard: the "Guard" section of `doc/api.md`, `test/guard/` and the
-  package fixtures in `test/support/package_fixture.dart`.
+- the guard: the "Guard" section of `doc/api.md`, `test/guard/`,
+  `test/hardening_test.dart` and the package fixtures in
+  `test/support/package_fixture.dart`.
 - an example: `example/README.md` and `doc/examples.md`; the examples in
   `example/lib/` are tested in `example/test/`.
 

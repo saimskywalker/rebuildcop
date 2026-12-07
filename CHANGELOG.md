@@ -1,5 +1,63 @@
 # Changelog
 
+## 0.3.1
+
+Bug fixes and privacy fixes in the guard and in failure messages. The API,
+the matchers, the failure wording and the baseline file format are
+unchanged.
+
+### Fixed
+
+- `dart run rebuildcop:check` and `expectRebuildBudgetIsTestOnly` now read
+  `.dart` files that `lib/` reaches through a symbolic link, file or folder.
+  The compiler follows those links, so an import of this package in a
+  linked file used to pass the check. A link that loops back is read once.
+- A `.dart` file under `lib/` that is not valid UTF-8 no longer crashes the
+  check (exit code 255 with a stack trace). Directives are plain ASCII, so
+  the file is still scanned.
+- A `pubspec.yaml` or `lib/` file that cannot be read stops
+  `dart run rebuildcop:check` with exit code 2 and a one-line message
+  naming the file, instead of an unhandled exception.
+  `expectRebuildBudgetIsTestOnly` fails with the same message.
+
+### Security and privacy
+
+- Guard output and `matchesRebuildBaseline` failures show paths relative to
+  the working directory (for example `test/budgets/feed.json`, or the
+  package's folder name) instead of absolute paths, which usually contained
+  the home directory and user name. Paths outside the working directory are
+  still shown as they are.
+- The `PR rules` workflow printed file names and diff lines from the pull
+  request as they were, so a file named `::error title=Fake::x.dart` ran as
+  a GitHub Actions workflow command. It now prints them between
+  `::stop-commands::` markers.
+- `test/architecture_test.dart` fails if code outside `lib/src/io/` and
+  `lib/src/cli/` imports `dart:io`, if anything behind `bin/check.dart`
+  imports Flutter, or if anything opens a network connection. The package
+  makes no network requests and sends no telemetry.
+
+### Internal
+
+- `lib/src/` is split into layers: `domain`, `report`, `counting`, `io`,
+  `matchers` and `cli`, described in AGENTS.md. This removes an import cycle
+  between the counting window and the failure tables. Only files under
+  `src/` moved; import `package:rebuildcop/rebuildcop.dart` and
+  `package:rebuildcop/guard.dart`, not files under `src/`.
+
+### Docs
+
+- README rewritten: what a failure looks like (a real run on Flutter
+  3.47.7), what the matchers catch, CI usage, "Your data" and the
+  contributor guide.
+- SECURITY.md listed 0.1.x as the supported version; it is now 0.3.x.
+- FAQ: the absent-type check shipped in 0.2.0 (it said "since the next
+  release"), and the CI platform claim now says what is tested: Linux in
+  CI, macOS by hand, Windows not yet.
+- `doc/api.md`: exit code 2 also covers an unreadable file; linked files,
+  non-UTF-8 files and relative paths in messages.
+- CONTRIBUTING.md and the pull request template use the same commands as
+  CI (`bin` was missing).
+
 ## 0.3.0
 
 Internals rewritten; the window class is now `RebuildWindow` and print mode

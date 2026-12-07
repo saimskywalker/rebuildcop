@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rebuildcop/src/guard_scan.dart';
+import 'package:rebuildcop/src/domain/guard_scan.dart';
+import 'package:rebuildcop/src/report/guard_report.dart';
 
 List<String> pubspecFindings(String pubspec) =>
     [for (final finding in checkPubspec(pubspec)) '$finding'];

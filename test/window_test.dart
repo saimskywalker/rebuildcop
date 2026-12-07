@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rebuildcop/rebuildcop.dart';
-import 'package:rebuildcop/src/tally/rebuild_window.dart'
+import 'package:rebuildcop/src/counting/rebuild_window.dart'
     show closeAbandonedWindow;
 
 import 'support/fixtures.dart';

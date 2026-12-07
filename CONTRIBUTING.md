@@ -14,12 +14,15 @@ Please include:
 ## Making a change
 
 ```sh
-flutter pub get
-dart format .
-flutter analyze
+flutter pub get --no-example
+dart format bin lib test
+flutter analyze bin lib test
 flutter test
-(cd example && flutter pub get && flutter analyze && flutter test)
+(cd example && flutter pub get && dart format . && flutter analyze && flutter test)
 ```
+
+The layout of `lib/src/` and the rules `test/architecture_test.dart`
+enforces are in [AGENTS.md](AGENTS.md#what-rebuildcop-is).
 
 CI runs the package steps on the oldest supported Flutter (3.27, with
 `flutter pub get --no-example`) and on the current stable. The example needs

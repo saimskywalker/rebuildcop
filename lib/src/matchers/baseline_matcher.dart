@@ -2,12 +2,12 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../output/type_table.dart';
-import '../../tally/build_record.dart';
-import '../../tally/rebuild_window.dart';
-import '../presence.dart';
-import '../window_matcher.dart';
-import 'baseline_file.dart';
+import '../counting/rebuild_window.dart';
+import '../domain/build_record.dart';
+import '../io/baseline_file.dart';
+import '../report/type_table.dart';
+import 'presence.dart';
+import 'window_matcher.dart';
 
 /// Matches a closed [RebuildWindow] against budgets stored in a JSON file,
 /// like a golden file.
@@ -89,6 +89,7 @@ class _Baseline extends WindowMatcher {
   @override
   String? judge(RebuildWindow window) {
     final file = locateBaselineFile(path);
+    final shown = showBaselineFile(file);
     final problems = <String>[];
     final measured = <String, int>{};
     for (final MapEntry(key: name, value: tracked) in entries.entries) {
@@ -111,11 +112,11 @@ class _Baseline extends WindowMatcher {
       }
     }
 
-    final stored = _read(file);
+    final stored = _read(file, shown);
     if (RebuildWindow.updateBaselines) {
       if (problems.isNotEmpty) {
         return 'cannot record the rebuild baseline "$key":'
-            '${_bullets(problems)}\nnothing was written to $file.';
+            '${_bullets(problems)}\nnothing was written to $shown.';
       }
       final all = stored ?? <String, Map<String, int>>{};
       all[key] = measured;
@@ -124,11 +125,11 @@ class _Baseline extends WindowMatcher {
     }
 
     if (stored == null) {
-      return '$file does not exist; $_recordHint.';
+      return '$shown does not exist; $_recordHint.';
     }
     final budgets = stored[key];
     if (budgets == null) {
-      return '$file has no entry "$key"; $_recordHint.';
+      return '$shown has no entry "$key"; $_recordHint.';
     }
     for (final MapEntry(key: name, value: count) in measured.entries) {
       final budget = budgets[name];
@@ -138,7 +139,7 @@ class _Baseline extends WindowMatcher {
         print(measurementLine('$name rebuilt$where', count, budget));
       }
       if (budget == null) {
-        problems.add('$name is tracked but has no budget in $file; '
+        problems.add('$name is tracked but has no budget in $shown; '
             '$_recordHint.');
       } else if (count > budget) {
         problems.add('$name rebuilt ${times(count)}, budget $budget '
@@ -147,7 +148,7 @@ class _Baseline extends WindowMatcher {
     }
     for (final name in budgets.keys) {
       if (!entries.containsKey(name)) {
-        problems.add('$file stores a budget for $name, which this test no '
+        problems.add('$shown stores a budget for $name, which this test no '
             'longer tracks. Remove it, or record the baseline again.');
       }
     }
@@ -162,7 +163,7 @@ class _Baseline extends WindowMatcher {
           if (budgets[name] != null) name: budgets[name]!,
       },
     );
-    return 'does not match the rebuild baseline "$key" in $file:'
+    return 'does not match the rebuild baseline "$key" in $shown:'
         '${_bullets(problems)}\n$table';
   }
 
@@ -170,20 +171,20 @@ class _Baseline extends WindowMatcher {
       lines.map((line) => '\n  - $line').join();
 
   /// The parsed file, or null when it does not exist.
-  static Map<String, Map<String, int>>? _read(String file) {
+  static Map<String, Map<String, int>>? _read(String file, String shown) {
     final text = readBaselineFile(file);
     if (text == null) {
       return null;
     }
     final decoded = jsonDecode(text);
     if (decoded is! Map<String, Object?>) {
-      throw FormatException('$file must hold a JSON object.', text);
+      throw FormatException('$shown must hold a JSON object.', text);
     }
     final result = <String, Map<String, int>>{};
     for (final MapEntry(key: entryKey, value: budgets) in decoded.entries) {
       if (budgets is! Map<String, Object?>) {
         throw FormatException(
-          'Entry "$entryKey" in $file must be an object of budgets.',
+          'Entry "$entryKey" in $shown must be an object of budgets.',
           text,
         );
       }
@@ -191,7 +192,7 @@ class _Baseline extends WindowMatcher {
       for (final MapEntry(key: name, value: budget) in budgets.entries) {
         if (budget is! int || budget < 0) {
           throw FormatException(
-            'The budget for $name in entry "$entryKey" of $file must be a '
+            'The budget for $name in entry "$entryKey" of $shown must be a '
             'whole number of zero or more, not $budget.',
             text,
           );

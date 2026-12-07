@@ -1,4 +1,4 @@
-import 'guard_scan.dart';
+import '../domain/guard_scan.dart';
 
 Never _unsupported() => throw UnsupportedError(
       'The rebuild budget guard reads pubspec.yaml and lib/, so it needs a '
@@ -11,3 +11,9 @@ String? findPackageRoot(String start) => _unsupported();
 
 /// Checks the package at [root].
 List<GuardFinding> checkPackage(String root) => _unsupported();
+
+/// [path] unchanged: without a file system there is no working directory.
+String displayPath(String path) => path;
+
+/// [root] unchanged: without a file system there is no working directory.
+String displayPackageRoot(String root) => root;
