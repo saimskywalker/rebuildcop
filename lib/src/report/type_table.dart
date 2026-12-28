@@ -1,4 +1,5 @@
 import '../domain/build_record.dart';
+import '../domain/workflow_commands.dart';
 
 /// The tag in front of every line print mode writes.
 const String printTag = '[rebuildcop]';
@@ -77,5 +78,5 @@ String formatTypeTable(
 
 /// The print-mode line for one measurement against its budget.
 String measurementLine(String subject, int measured, int budget) =>
-    '$printTag $subject: measured $measured, budget $budget'
-    '${measured > budget ? ' (OVER)' : ''}';
+    withoutWorkflowCommands('$printTag $subject: measured $measured, '
+        'budget $budget${measured > budget ? ' (OVER)' : ''}');

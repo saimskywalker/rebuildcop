@@ -17,6 +17,7 @@ flutter test --dart-define=PRINT_REBUILDS=true   # print every measured count
 | [`test/riverpod_test.dart`](test/riverpod_test.dart) | `ref.watch(cartProvider)` rebuilds an item badge when a coupon is applied | `ref.watch(cartProvider.select((c) => c.items.length))` |
 | [`test/provider_test.dart`](test/provider_test.dart) | `context.watch<ReaderSettings>()` rebuilds a text-size label on a theme change | `context.select<ReaderSettings, double>((s) => s.fontSize)` |
 | [`test/bloc_test.dart`](test/bloc_test.dart) | A `BlocBuilder` redraws a file name on every download progress tick | `BlocSelector` on the name |
+| [`test/scenarios_test.dart`](test/scenarios_test.dart) | `MediaQuery.of(context).size` rebuilds a checkout summary on every frame the keyboard moves | `MediaQuery.sizeOf(context)` |
 
 The shape of every test:
 

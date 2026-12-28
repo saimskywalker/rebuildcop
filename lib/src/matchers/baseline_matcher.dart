@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../counting/rebuild_window.dart';
+import '../domain/baseline_origin.dart';
 import '../domain/build_record.dart';
+import '../domain/workflow_commands.dart';
 import '../io/baseline_file.dart';
 import '../report/type_table.dart';
 import 'presence.dart';
@@ -29,6 +31,10 @@ import 'window_matcher.dart';
 /// in update mode too, unless [allowAbsent] is set. A malformed file throws
 /// a [FormatException].
 ///
+/// The file also stores the Flutter and Dart version that recorded it, under
+/// `\$meta`. When a count is over its budget on another version, the failure
+/// says so. [key] must not be `\$meta`.
+///
 /// Needs a file system: on the web it throws an [UnsupportedError].
 Matcher matchesRebuildBaseline(
   String path, {
@@ -38,6 +44,9 @@ Matcher matchesRebuildBaseline(
   bool allowAbsent = false,
   int top = 10,
 }) {
+  if (key == baselineMetaKey) {
+    throw ArgumentError.value(key, 'key', 'is reserved for the file itself');
+  }
   final entries = <String, _Tracked>{};
   void track(String name, _Tracked tracked) {
     final existing = entries[name];
@@ -72,6 +81,11 @@ class _Tracked {
   /// Null for an entry tracked by name.
   final Type? type;
 }
+
+typedef _BaselineFile = ({
+  BaselineOrigin origin,
+  Map<String, Map<String, int>> budgets,
+});
 
 const String _recordHint =
     'record it with flutter test --dart-define=UPDATE_REBUILD_BUDGETS=true';
@@ -118,19 +132,20 @@ class _Baseline extends WindowMatcher {
         return 'cannot record the rebuild baseline "$key":'
             '${_bullets(problems)}\nnothing was written to $shown.';
       }
-      final all = stored ?? <String, Map<String, int>>{};
+      final all = stored?.budgets ?? <String, Map<String, int>>{};
       all[key] = measured;
-      writeBaselineFile(file, _encode(all));
+      writeBaselineFile(file, _encode(all, _runningOrigin()));
       return null;
     }
 
     if (stored == null) {
       return '$shown does not exist; $_recordHint.';
     }
-    final budgets = stored[key];
+    final budgets = stored.budgets[key];
     if (budgets == null) {
       return '$shown has no entry "$key"; $_recordHint.';
     }
+    var overBudget = false;
     for (final MapEntry(key: name, value: count) in measured.entries) {
       final budget = budgets[name];
       if (RebuildWindow.printCounts && budget != null) {
@@ -142,6 +157,7 @@ class _Baseline extends WindowMatcher {
         problems.add('$name is tracked but has no budget in $shown; '
             '$_recordHint.');
       } else if (count > budget) {
+        overBudget = true;
         problems.add('$name rebuilt ${times(count)}, budget $budget '
             '(over by ${count - budget})');
       }
@@ -163,25 +179,50 @@ class _Baseline extends WindowMatcher {
           if (budgets[name] != null) name: budgets[name]!,
       },
     );
+    final note = overBudget ? stored.origin.noteFor(_runningOrigin()) : null;
     return 'does not match the rebuild baseline "$key" in $shown:'
-        '${_bullets(problems)}\n$table';
+        '${_bullets(problems)}\n${note == null ? '' : '$note\n'}$table';
   }
 
   static String _bullets(List<String> lines) =>
       lines.map((line) => '\n  - $line').join();
 
+  static BaselineOrigin _runningOrigin() => BaselineOrigin(
+        flutter: runningFlutterVersion,
+        dart: runningDartVersion(),
+      );
+
   /// The parsed file, or null when it does not exist.
-  static Map<String, Map<String, int>>? _read(String file, String shown) {
+  static _BaselineFile? _read(String file, String shown) {
     final text = readBaselineFile(file);
     if (text == null) {
       return null;
     }
+    try {
+      return _parse(text, shown);
+    } on FormatException catch (error) {
+      // The exception prints an excerpt of the file.
+      final offset = error.offset;
+      throw FormatException(
+        withoutWorkflowCommands(error.message),
+        withoutWorkflowCommands(text),
+        offset == null
+            ? null
+            : withoutWorkflowCommands(text.substring(0, offset)).length,
+      );
+    }
+  }
+
+  static _BaselineFile _parse(String text, String shown) {
     final decoded = jsonDecode(text);
     if (decoded is! Map<String, Object?>) {
       throw FormatException('$shown must hold a JSON object.', text);
     }
     final result = <String, Map<String, int>>{};
     for (final MapEntry(key: entryKey, value: budgets) in decoded.entries) {
+      if (entryKey == baselineMetaKey) {
+        continue;
+      }
       if (budgets is! Map<String, Object?>) {
         throw FormatException(
           'Entry "$entryKey" in $shown must be an object of budgets.',
@@ -201,11 +242,18 @@ class _Baseline extends WindowMatcher {
       }
       result[entryKey] = parsed;
     }
-    return result;
+    return (
+      origin: BaselineOrigin.fromJson(decoded[baselineMetaKey]),
+      budgets: result,
+    );
   }
 
-  static String _encode(Map<String, Map<String, int>> all) {
+  static String _encode(
+    Map<String, Map<String, int>> all,
+    BaselineOrigin origin,
+  ) {
     final sorted = {
+      baselineMetaKey: origin.toJson(),
       for (final entryKey in all.keys.toList()..sort())
         entryKey: {
           for (final name in all[entryKey]!.keys.toList()..sort())
@@ -216,6 +264,5 @@ class _Baseline extends WindowMatcher {
   }
 
   @override
-  Description describe(Description description) =>
-      description.add('matches the rebuild baseline "$key" in $path');
+  String get expectation => 'matches the rebuild baseline "$key" in $path';
 }

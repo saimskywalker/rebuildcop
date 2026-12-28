@@ -17,7 +17,6 @@ gives the same number on a laptop and on a slow CI runner.
 ![runs in flutter test](https://img.shields.io/badge/runs%20in-flutter%20test-02569B)
 ![no device needed](https://img.shields.io/badge/device-not%20needed-lightgrey)
 ![network: none](https://img.shields.io/badge/network-none-success)
-![status: maintenance](https://img.shields.io/badge/status-maintenance-yellow)
 
 ![A failing flutter test: ProductTile rebuilt 15 times against a budget of 0, with the busiest widget types listed](https://raw.githubusercontent.com/saimskywalker/rebuildcop/main/doc/images/terminal.png)
 
@@ -25,8 +24,8 @@ gives the same number on a laptop and on a slow CI runner.
 ([`example/lib/set_state/ticking_shop.dart`](https://github.com/saimskywalker/rebuildcop/blob/main/example/lib/set_state/ticking_shop.dart)),
 three ticks, budget zero, Flutter 3.47.7. The screen itself rebuilt three times and took the product list with it.</sub>
 
-**Status:** in maintenance. Bug reports and pull requests are reviewed; new
-features are on hold.
+**Status:** actively maintained, with a small scope. Changes are listed in the
+[CHANGELOG](https://github.com/saimskywalker/rebuildcop/blob/main/CHANGELOG.md).
 
 [Install](#install) · [What it does](#what-it-does) · [Budgets and baselines](#budgets-and-baselines) · [CI](#run-it-in-ci) · [Your data](#your-data) · [Upgrading](#upgrading) · [Contributing](#contributing)
 
@@ -112,6 +111,15 @@ passing, because it could never fail (a renamed widget, or a test importing
 a same-named widget from another library). Pass `allowAbsent: true` to keep
 one anyway. Pair every budget with `interactionHappened`: a drag that missed
 also rebuilds nothing.
+
+For rebuilds that no tap causes, `package:rebuildcop/scenarios.dart` opens a
+window around a change of the keyboard, text size, brightness, language or
+screen size, and throws if the change never reached the app:
+
+```dart
+final window = await RebuildScenarios.keyboardOpens(tester);
+expect(window, rebuiltAtMost(0, of: OrderSummary));
+```
 
 ![known gap](https://img.shields.io/badge/known%20gap-render--object%20widgets-bf8700)
 Render-object widgets (`Padding`, `ColoredBox`, `Column`, ...) are mostly not
@@ -218,7 +226,14 @@ describes.
 
 ## Upgrading
 
-0.3.1 changes no API. From older versions:
+Upgrading Flutter can move counts that include Flutter's own widgets.
+Baseline files remember the version that recorded them, and
+[Upgrading Flutter](https://github.com/saimskywalker/rebuildcop/blob/main/doc/budgets.md#upgrading-flutter)
+says what to do.
+
+0.4.0 adds to the API and changes nothing in it. Baseline files are read as
+they are; the next recording adds a `$meta` entry, which rebuildcop 0.3.x
+rejects, so upgrade everyone who runs the tests first. From older versions:
 
 - **From 0.2.x:** the window class is `RebuildWindow` and print mode is
   `--dart-define=PRINT_REBUILDS=true`. Baseline files are read as they are.
@@ -231,7 +246,7 @@ Details in the
 
 ## Contributing
 
-The package is in maintenance, so the work that helps most is bug reports,
+The package keeps a small scope, so the work that helps most is bug reports,
 tests and docs. You do not need to know Flutter's internals to start: the
 issues below say what to change, where, and how to tell you are done.
 
@@ -283,12 +298,6 @@ The `PR rules` check enforces the first four:
 has the details, and
 [AGENTS.md](https://github.com/saimskywalker/rebuildcop/blob/main/AGENTS.md)
 is the brief to give a coding agent.
-
-### What you can expect
-
-A reply on new issues and pull requests within 3 days, and a review within
-7 days of the checks going green. If that slips, a comment pinging the
-maintainer is welcome.
 
 Please follow the
 [code of conduct](https://github.com/saimskywalker/rebuildcop/blob/main/CODE_OF_CONDUCT.md).

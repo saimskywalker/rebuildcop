@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import 'set_state/ticking_shop.dart';
 
@@ -7,8 +7,13 @@ import 'set_state/ticking_shop.dart';
 /// (AFTER) and shows rebuildcop telling them apart.
 void main() {
   runApp(
-    const MaterialApp(
-      home: Scaffold(body: SafeArea(child: TickingShopFast())),
+    WidgetsApp(
+      color: const Color(0xFFFFFFFF),
+      textStyle: const TextStyle(color: Color(0xFF000000)),
+      builder: (_, _) => const ColoredBox(
+        color: Color(0xFFFFFFFF),
+        child: SafeArea(child: TickingShopFast()),
+      ),
     ),
   );
 }

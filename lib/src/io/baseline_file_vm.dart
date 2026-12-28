@@ -35,3 +35,6 @@ void writeBaselineFile(String path, String contents) {
 /// [path] the way failure messages show it: relative to the working
 /// directory (the package root under `flutter test`) when it is inside it.
 String showBaselineFile(String path) => displayPath(path);
+
+/// The version of the Dart SDK that runs this test, such as `3.13.5`.
+String? runningDartVersion() => Platform.version.split(' ').first;

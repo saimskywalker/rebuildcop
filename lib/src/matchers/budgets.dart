@@ -136,10 +136,9 @@ class _RebuildBudget extends WindowMatcher {
   }
 
   @override
-  Description describe(Description description) => description.add(
-        '${_subject ?? 'all widgets'} rebuilt at most ${times(budget)} '
-        'in the window',
-      );
+  String get expectation =>
+      '${_subject ?? 'all widgets'} rebuilt at most ${times(budget)} '
+      'in the window';
 }
 
 class _MountBudget extends WindowMatcher {
@@ -182,8 +181,8 @@ class _MountBudget extends WindowMatcher {
   }
 
   @override
-  Description describe(Description description) => description
-      .add('$_subject mounted at most ${times(budget)} in the window');
+  String get expectation =>
+      '$_subject mounted at most ${times(budget)} in the window';
 }
 
 class _SubtreeBudget extends WindowMatcher {
@@ -242,7 +241,6 @@ class _SubtreeBudget extends WindowMatcher {
   }
 
   @override
-  Description describe(Description description) =>
-      description.add('$_subject rebuilt at most ${times(budget)} '
-          'in the window');
+  String get expectation => '$_subject rebuilt at most ${times(budget)} '
+      'in the window';
 }

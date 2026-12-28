@@ -7,6 +7,8 @@
 /// `flutter_test`'s dependencies and would be a new runtime dependency.
 library;
 
+import 'workflow_commands.dart';
+
 /// The name this package is listed under and imported as.
 const String guardedPackage = 'rebuildcop';
 
@@ -41,9 +43,10 @@ class GuardReadError implements Exception {
   final String reason;
 
   @override
-  String toString() =>
-      'Cannot read $file ($reason), so $guardedPackage could not check the '
-      'package. Make the file readable and run the check again.';
+  String toString() => withoutWorkflowCommands(
+        'Cannot read $file ($reason), so $guardedPackage could not check the '
+        'package. Make the file readable and run the check again.',
+      );
 }
 
 /// Finds this package under the top-level `dependencies` of [pubspec].

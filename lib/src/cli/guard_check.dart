@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../domain/guard_scan.dart';
+import '../domain/workflow_commands.dart';
 import '../io/package_files.dart';
 import '../report/guard_report.dart';
 
@@ -27,7 +28,7 @@ int runGuardCheck(List<String> args, {StringSink? out, StringSink? err}) {
     err.writeln(
       args.isEmpty
           ? 'No pubspec.yaml in this directory or any directory above it.'
-          : 'No pubspec.yaml in $root.',
+          : withoutWorkflowCommands('No pubspec.yaml in $root.'),
     );
     return 2;
   }
@@ -38,7 +39,7 @@ int runGuardCheck(List<String> args, {StringSink? out, StringSink? err}) {
     err.writeln(e);
     return 2;
   }
-  final shown = displayPackageRoot(root);
+  final shown = withoutWorkflowCommands(displayPackageRoot(root));
   if (findings.isEmpty) {
     out.writeln(
       '$shown: $guardedPackage is a dev dependency only and is not imported '

@@ -5,7 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// The layers under lib/src, in order: a folder may import from itself and
 /// from folders listed before it, never from one listed after it.
-const _layers = ['domain', 'report', 'counting', 'io', 'matchers', 'cli'];
+const _layers = [
+  'domain',
+  'report',
+  'counting',
+  'scenarios',
+  'io',
+  'matchers',
+  'cli',
+];
 
 /// The only folders whose code may import dart:io.
 const _io = {'io', 'cli'};
