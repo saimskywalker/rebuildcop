@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.4.0
+
+### Added
+
+- `package:rebuildcop/scenarios.dart`: `RebuildScenarios` opens a window
+  around a change that comes from the device and returns it closed.
+  `textScaleChanges`, `brightnessChanges`, `keyboardOpens`,
+  `keyboardCloses`, `screenResizes`, `rotates` and `localeChanges` reset the
+  value when the test ends, and throw when the change did not reach the app,
+  or the widget passed as `reaches:`, because a budget of zero would then
+  prove nothing
+  ([#41](https://github.com/saimskywalker/rebuildcop/issues/41)).
+- Baseline files record the Flutter and Dart version that wrote them, under
+  `$meta`. When a count is over its budget on another version, the failure
+  names both versions. Files without `$meta` stay valid. rebuildcop 0.3.x
+  cannot read a file with it, so upgrade everyone who runs the tests before
+  you record again
+  ([#25](https://github.com/saimskywalker/rebuildcop/issues/25)).
+- `test/hook_contract_test.dart` checks each Flutter behaviour the counts
+  rest on by itself, so a Flutter version that changes one is recognised as
+  such ([#25](https://github.com/saimskywalker/rebuildcop/issues/25)).
+- An "Upgrading Flutter" guide in `doc/budgets.md`, and an example of a form
+  that rebuilds on every frame the keyboard moves.
+
+### Security
+
+- File names, paths, labels and baseline contents can no longer put a GitHub
+  Actions workflow command into a CI log. The runner obeys `::command::` at
+  the start of a line and `##[command]` anywhere in one. `dart run
+  rebuildcop:check`, the guard, print mode and the failure messages now break
+  both up with a zero-width space.
+
+### Fixed
+
+- The example app no longer imports `package:flutter/material.dart`, which is
+  deprecated since Flutter 3.47.
+
 ## 0.3.1
 
 Bug fixes and privacy fixes in the guard and in failure messages. The API,

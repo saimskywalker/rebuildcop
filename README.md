@@ -113,6 +113,15 @@ a same-named widget from another library). Pass `allowAbsent: true` to keep
 one anyway. Pair every budget with `interactionHappened`: a drag that missed
 also rebuilds nothing.
 
+For rebuilds that no tap causes, `package:rebuildcop/scenarios.dart` opens a
+window around a change of the keyboard, text size, brightness, language or
+screen size, and throws if the change never reached the app:
+
+```dart
+final window = await RebuildScenarios.keyboardOpens(tester);
+expect(window, rebuiltAtMost(0, of: OrderSummary));
+```
+
 ![known gap](https://img.shields.io/badge/known%20gap-render--object%20widgets-bf8700)
 Render-object widgets (`Padding`, `ColoredBox`, `Column`, ...) are mostly not
 counted: Flutter updates them without calling the hook
@@ -218,7 +227,14 @@ describes.
 
 ## Upgrading
 
-0.3.1 changes no API. From older versions:
+Upgrading Flutter can move counts that include Flutter's own widgets.
+Baseline files remember the version that recorded them, and
+[Upgrading Flutter](https://github.com/saimskywalker/rebuildcop/blob/main/doc/budgets.md#upgrading-flutter)
+says what to do.
+
+0.4.0 adds to the API and changes nothing in it. Baseline files are read as
+they are; the next recording adds a `$meta` entry, which rebuildcop 0.3.x
+rejects, so upgrade everyone who runs the tests first. From older versions:
 
 - **From 0.2.x:** the window class is `RebuildWindow` and print mode is
   `--dart-define=PRINT_REBUILDS=true`. Baseline files are read as they are.

@@ -1,8 +1,9 @@
 # API
 
 Everything is exported from `package:rebuildcop/rebuildcop.dart`,
-except the [guard](#guard-keeping-the-package-out-of-the-app), which has a
-library of its own.
+except the [scenarios](#scenarios-changes-that-come-from-the-device) and the
+[guard](#guard-keeping-the-package-out-of-the-app), which each have a library
+of their own.
 
 ## `RebuildWindow`, the counting window
 
@@ -80,6 +81,52 @@ that imports a same-named widget from another library than the app). Pass
 `allowAbsent: true` to keep one anyway, or use `findsNothing` to assert that
 a widget is not there. Every matcher takes `top:` (default 10) for the length of the
 busiest-types table.
+
+## Scenarios: changes that come from the device
+
+Many rebuilds are caused by the environment and not by a tap: the keyboard
+opens, the user picks a larger text size, the phone switches to dark mode.
+`package:rebuildcop/scenarios.dart` opens a window around one such change:
+
+```dart
+import 'package:rebuildcop/rebuildcop.dart';
+import 'package:rebuildcop/scenarios.dart';
+
+final window = await RebuildScenarios.keyboardOpens(tester, height: 300);
+expect(window, rebuiltAtMost(0, of: OrderSummary));
+```
+
+| `RebuildScenarios.` | What changes |
+|---|---|
+| `textScaleChanges(tester, to: 2.0)` | The system text size. |
+| `brightnessChanges(tester, to: Brightness.dark, {settle})` | Light or dark mode. |
+| `keyboardOpens(tester, {height: 300, steps: 1})`, `keyboardCloses(tester, {steps: 1})` | The bottom view inset, over `steps` frames. |
+| `screenResizes(tester, to: Size(1024, 768))`, `rotates(tester)` | The size of the view. |
+| `localeChanges(tester, to: Locale('de'))` | The system language. |
+
+Each one returns a closed window. Sizes are logical pixels, whatever the
+pixel ratio of the test view. The changed value is reset when the test ends,
+so the next test starts from the defaults. `label:` replaces the default
+name of the window.
+
+A budget of zero means nothing when the change never arrived, for example
+because the test wraps the screen in its own `MediaQuery`. So every scenario
+throws a `StateError` when the value did not change. By default it looks at
+the outermost `MediaQuery` (or `Localizations`); pass
+`reaches: find.byType(OrderSummary)` to check what that widget sees. The
+check adds no dependency, so it does not change the counts.
+
+Good to know:
+
+- **Dark mode and `MaterialApp`.** The app fades from `theme` to `darkTheme`
+  in 200 ms, and only the first frame of that, still in the old theme, is
+  pumped. Pass `settle: Duration(milliseconds: 200)` to pump one more frame
+  at the end of the fade, with the new theme on screen.
+- **The keyboard and `Scaffold`.** A `Scaffold` that resizes for the keyboard
+  hides the inset from its body. A widget in there is laid out again, but
+  does not see the change, so do not use it for `reaches:`.
+- **Locales.** The app must list the locale under `supportedLocales` and must
+  not set its own `locale`; otherwise the scenario throws and says so.
 
 ## Guard: keeping the package out of the app
 

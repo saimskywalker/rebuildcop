@@ -13,15 +13,17 @@ budget, plus a guard that keeps the package out of an app's `lib/`
 (`lib/guard.dart` and `bin/check.dart`). The package is in maintenance: new
 features are on hold.
 
-`lib/rebuildcop.dart` and `lib/guard.dart` are the public libraries. The code
+`lib/rebuildcop.dart`, `lib/scenarios.dart` and `lib/guard.dart` are the
+public libraries. The code
 under `lib/src/` is layered; a folder may only import from folders above it
 in this list:
 
 | Folder | Holds | I/O |
 |---|---|---|
-| `domain/` | `BuildRecord`, and the guard's rules over file contents (`guard_scan.dart`) | none |
+| `domain/` | `BuildRecord`, the SDK versions in a baseline file, `withoutWorkflowCommands` for everything that is printed, and the guard's rules over file contents (`guard_scan.dart`) | none |
 | `report/` | the busiest-types table, print-mode lines and the guard's failure text | none |
 | `counting/` | `RebuildWindow`, the hook relay and the element-tree survey | none |
+| `scenarios/` | `RebuildScenarios`: windows around a keyboard, text size, brightness, locale or screen change | none |
 | `io/` | baseline files, reading an app's `pubspec.yaml` and `lib/`, and how paths are shown | reads and writes |
 | `matchers/` | `rebuiltAtMost` and the other matchers, `matchesRebuildBaseline` | through `io/` |
 | `cli/` | `dart run rebuildcop:check`: arguments, output, exit codes | through `io/` |
@@ -37,6 +39,9 @@ Read before you touch:
 - the guard: the "Guard" section of `doc/api.md`, `test/guard/`,
   `test/hardening_test.dart` and the package fixtures in
   `test/support/package_fixture.dart`.
+- a scenario: the "Scenarios" section of `doc/api.md` and `test/scenarios/`.
+- the hook: `test/hook_contract_test.dart` holds the Flutter behaviour the
+  counts rest on, one test per assumption.
 - an example: `example/README.md` and `doc/examples.md`; the examples in
   `example/lib/` are tested in `example/test/`.
 
