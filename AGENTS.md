@@ -10,8 +10,9 @@ breaks one cannot be merged.
 A Flutter test helper that counts widget rebuilds through Flutter's
 `debugOnRebuildDirtyWidget` hook and fails a `flutter test` run over a rebuild
 budget, plus a guard that keeps the package out of an app's `lib/`
-(`lib/guard.dart` and `bin/check.dart`). The package is in maintenance: new
-features are on hold.
+(`lib/guard.dart` and `bin/check.dart`). The package is
+actively maintained and keeps a small scope; changes are listed in
+`CHANGELOG.md`.
 
 `lib/rebuildcop.dart`, `lib/scenarios.dart` and `lib/guard.dart` are the
 public libraries. The code

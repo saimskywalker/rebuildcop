@@ -17,7 +17,6 @@ gives the same number on a laptop and on a slow CI runner.
 ![runs in flutter test](https://img.shields.io/badge/runs%20in-flutter%20test-02569B)
 ![no device needed](https://img.shields.io/badge/device-not%20needed-lightgrey)
 ![network: none](https://img.shields.io/badge/network-none-success)
-![status: maintenance](https://img.shields.io/badge/status-maintenance-yellow)
 
 ![A failing flutter test: ProductTile rebuilt 15 times against a budget of 0, with the busiest widget types listed](https://raw.githubusercontent.com/saimskywalker/rebuildcop/main/doc/images/terminal.png)
 
@@ -25,8 +24,8 @@ gives the same number on a laptop and on a slow CI runner.
 ([`example/lib/set_state/ticking_shop.dart`](https://github.com/saimskywalker/rebuildcop/blob/main/example/lib/set_state/ticking_shop.dart)),
 three ticks, budget zero, Flutter 3.47.7. The screen itself rebuilt three times and took the product list with it.</sub>
 
-**Status:** in maintenance. Bug reports and pull requests are reviewed; new
-features are on hold.
+**Status:** actively maintained, with a small scope. Changes are listed in the
+[CHANGELOG](https://github.com/saimskywalker/rebuildcop/blob/main/CHANGELOG.md).
 
 [Install](#install) · [What it does](#what-it-does) · [Budgets and baselines](#budgets-and-baselines) · [CI](#run-it-in-ci) · [Your data](#your-data) · [Upgrading](#upgrading) · [Contributing](#contributing)
 
@@ -247,7 +246,7 @@ Details in the
 
 ## Contributing
 
-The package is in maintenance, so the work that helps most is bug reports,
+The package keeps a small scope, so the work that helps most is bug reports,
 tests and docs. You do not need to know Flutter's internals to start: the
 issues below say what to change, where, and how to tell you are done.
 
