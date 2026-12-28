@@ -1,6 +1,8 @@
 // Broken or unusual input: the guard must report it, never crash or miss a
 // file the compiler would see, and no message may carry the absolute path of
 // the user's checkout.
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -249,6 +251,107 @@ void main() {
         'test/budgets/home.json does not exist; record it with flutter test '
         '--dart-define=UPDATE_REBUILD_BUDGETS=true.',
       );
+    });
+  });
+
+  group('no output holds a GitHub Actions command from', () {
+    // `::command::` runs at the start of a line, `##[command]` anywhere.
+    const hostile = 'x ##[error]a\n::error::b ::error::c';
+    final harmless = allOf(
+      contains('error'),
+      isNot(contains('##[')),
+      isNot(contains(RegExp(r'(^|\s)::', multiLine: true))),
+    );
+
+    test('a file name under lib/', () {
+      if (Platform.isWindows) return;
+      final root = writePackage({
+        'pubspec.yaml': 'name: shop\n',
+        'lib/$hostile.dart': _import,
+      });
+
+      final result = _check([root]);
+
+      expect(result.code, 1);
+      expect(result.err, harmless);
+      expect(
+        () => expectRebuildBudgetIsTestOnly(packageRoot: root),
+        throwsA(
+            isA<TestFailure>().having((e) => e.message, 'message', harmless)),
+      );
+    });
+
+    test('a file name that cannot be read', () {
+      final root = writePackage({
+        'pubspec.yaml': 'name: shop\n',
+        'lib/x ##[error]a.dart': _import,
+      });
+      if (!_makeUnreadable('$root/lib/x ##[error]a.dart')) return;
+
+      expect(_check([root]).err, harmless);
+    });
+
+    test('a package directory', () {
+      if (Platform.isWindows) return;
+      final parent = writePackage({'$hostile/pubspec.yaml': 'name: shop\n'});
+
+      expect(_check(['$parent/$hostile']).out, harmless);
+      expect(_check(['$parent/no $hostile']).err, harmless);
+    });
+
+    testWidgets('a baseline file, its path or its key', (tester) async {
+      final dir = Directory.systemTemp.createTempSync('rebuild_hostile_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final file = File('${dir.path}/x ##[error]a.json');
+      final screen = await showScreen(tester);
+      final window = RebuildWindow.open(label: hostile);
+      screen.bump();
+      await tester.pump();
+      window.close();
+      final matcher = matchesRebuildBaseline(
+        file.path,
+        key: hostile,
+        types: [CountLabel],
+      );
+
+      file.writeAsStringSync(jsonEncode({
+        hostile: {'CountLabel': 0, hostile: 1},
+      }));
+      expect(mismatchOf(matcher, window), harmless);
+      expect(matcher.describe(StringDescription()).toString(), harmless);
+      expect('$window', harmless);
+
+      for (final broken in [
+        '{"##[error]a": 3}',
+        '{\n::error::a\n}',
+        '{"##[error]a" 3}',
+      ]) {
+        file.writeAsStringSync(broken);
+        expect(
+          () => matcher.matches(window, {}),
+          throwsA(isA<FormatException>()
+              .having((e) => '$e', 'toString()', harmless)),
+        );
+      }
+    });
+
+    testWidgets('a label in print mode', (tester) async {
+      await showScreen(tester);
+      final printed = <String>[];
+      RebuildWindow.printCounts = true;
+      addTearDown(() => RebuildWindow.printCounts = false);
+      runZoned(
+        () {
+          final window = RebuildWindow.open(label: hostile)..close();
+          rebuiltAtMost(0, of: CountLabel).matches(window, {});
+        },
+        zoneSpecification: ZoneSpecification(
+          print: (_, __, ___, line) => printed.add(line),
+        ),
+      );
+
+      expect(printed, hasLength(2));
+      expect(printed, everyElement(harmless));
     });
   });
 }

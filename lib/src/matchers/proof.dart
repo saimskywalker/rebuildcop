@@ -123,7 +123,7 @@ class _Proof extends WindowMatcher {
   }
 
   @override
-  Description describe(Description description) {
+  String get expectation {
     final scroll = this.scroll;
     final rebuilt = this.rebuilt;
     final parts = [
@@ -134,6 +134,6 @@ class _Proof extends WindowMatcher {
         '${_label(entry.key)} changed by ${_expected(entry.value)}',
       if (rebuilt != null) '${typeLabel(rebuilt)} rebuilt at least once',
     ];
-    return description.add('proof the interaction ran: ${parts.join(', ')}');
+    return 'proof the interaction ran: ${parts.join(', ')}';
   }
 }

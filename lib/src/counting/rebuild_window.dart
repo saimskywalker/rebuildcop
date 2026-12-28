@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../domain/build_record.dart';
+import '../domain/workflow_commands.dart';
 import '../report/type_table.dart';
 import 'hook_relay.dart';
 import 'tree_survey.dart';
@@ -157,7 +158,7 @@ class RebuildWindow {
     }
     if (printCounts) {
       // ignore: avoid_print
-      print(_closingSummary());
+      print(withoutWorkflowCommands(_closingSummary()));
     }
   }
 
@@ -293,13 +294,14 @@ class RebuildWindow {
       '$total ${plural(total, 'rebuild')}',
       '${mounts.length} ${plural(mounts.length, 'mount')}',
     ];
-    return 'RebuildWindow(${parts.join(', ')})';
+    return withoutWorkflowCommands('RebuildWindow(${parts.join(', ')})');
   }
 }
 
 /// `window "label"`, or `the rebuild window` without a label.
-String windowPhrase(RebuildWindow window) =>
-    window.label == null ? 'the rebuild window' : 'window "${window.label}"';
+String windowPhrase(RebuildWindow window) => window.label == null
+    ? 'the rebuild window'
+    : withoutWorkflowCommands('window "${window.label}"');
 
 /// The builds at and below every element [under] finds, or null when it
 /// finds nothing.

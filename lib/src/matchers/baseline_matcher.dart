@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../counting/rebuild_window.dart';
 import '../domain/build_record.dart';
+import '../domain/workflow_commands.dart';
 import '../io/baseline_file.dart';
 import '../report/type_table.dart';
 import 'presence.dart';
@@ -176,6 +177,22 @@ class _Baseline extends WindowMatcher {
     if (text == null) {
       return null;
     }
+    try {
+      return _parse(text, shown);
+    } on FormatException catch (error) {
+      // The exception prints an excerpt of the file.
+      final offset = error.offset;
+      throw FormatException(
+        withoutWorkflowCommands(error.message),
+        withoutWorkflowCommands(text),
+        offset == null
+            ? null
+            : withoutWorkflowCommands(text.substring(0, offset)).length,
+      );
+    }
+  }
+
+  static Map<String, Map<String, int>> _parse(String text, String shown) {
     final decoded = jsonDecode(text);
     if (decoded is! Map<String, Object?>) {
       throw FormatException('$shown must hold a JSON object.', text);
@@ -216,6 +233,5 @@ class _Baseline extends WindowMatcher {
   }
 
   @override
-  Description describe(Description description) =>
-      description.add('matches the rebuild baseline "$key" in $path');
+  String get expectation => 'matches the rebuild baseline "$key" in $path';
 }

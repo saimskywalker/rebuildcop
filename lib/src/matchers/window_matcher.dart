@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import '../counting/rebuild_window.dart';
+import '../domain/workflow_commands.dart';
 
 /// A matcher over a closed [RebuildWindow].
 ///
@@ -14,6 +15,13 @@ abstract class WindowMatcher extends Matcher {
 
   /// The mismatch for [window], or null when it passes.
   String? judge(RebuildWindow window);
+
+  /// What a passing window looks like, for the `Expected:` line.
+  String get expectation;
+
+  @override
+  Description describe(Description description) =>
+      description.add(withoutWorkflowCommands(expectation));
 
   @override
   bool matches(Object? item, Map<dynamic, dynamic> matchState) {
@@ -29,7 +37,7 @@ abstract class WindowMatcher extends Matcher {
     if (problem == null) {
       return true;
     }
-    matchState[_key] = problem;
+    matchState[_key] = withoutWorkflowCommands(problem);
     return false;
   }
 
